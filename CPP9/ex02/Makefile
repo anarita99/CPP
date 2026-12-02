@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: adores <adores@student.42lisboa.com>       +#+  +:+       +#+         #
+#    By: adores <adores@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/19 10:46:28 by adores            #+#    #+#              #
-#    Updated: 2026/11/30 12:03:31 by adores           ###   ########.fr        #
+#    Updated: 2026/12/02 11:43:21 by adores           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ NAME = PmergeMe
 CXX  = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 
-SRCS = teste.cpp PmergeMe.cpp
+SRCS = main.cpp PmergeMe.cpp
 OBJS = $(SRCS:.cpp=.o)
 HEADERS = $(wildcard *.hpp)
 

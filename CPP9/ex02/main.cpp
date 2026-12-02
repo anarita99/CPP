@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adores <adores@student.42lisboa.com>       +#+  +:+       +#+        */
+/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 10:46:24 by adores            #+#    #+#             */
-/*   Updated: 2026/11/25 16:02:38 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/02 14:37:02 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 int main(int ac, char **av)
 {
 	PmergeMe pmerge;
-	pmerge.validateNums(ac, av);
-	pmerge.sortVec(pmerge.nums);
+	if (!pmerge.validateNums(ac, av))
+		return 1;
+	pmerge.sortEverything();
 }
