@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 10:46:37 by adores            #+#    #+#             */
-/*   Updated: 2026/12/02 12:12:12 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/03 10:47:49 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,8 @@ class PmergeMe
 	private:
 		std::vector<int> _vecNums;
 		std::deque<int> _dequeNums;
+		size_t _vecComparisons;
+		size_t _dequeComparisons;
 	public:
 		PmergeMe();
 		~PmergeMe();
@@ -39,7 +41,9 @@ class PmergeMe
 		size_t dequeBinarySearch(const std::deque<int> &v, int value, size_t high);
 		std::vector<int> jacobsthalOrder(size_t N);
 		std::deque<int> dequeJacobsthalOrder(size_t N);
-		void sortEverything();
+		void sortEverything(int ac, char **av);
+		void fillVec(int ac, char **av);
+		void fillDeque(int ac, char **av);
 };
 
 #endif

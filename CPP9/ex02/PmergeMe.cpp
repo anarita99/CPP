@@ -6,13 +6,14 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 10:46:31 by adores            #+#    #+#             */
-/*   Updated: 2026/12/02 12:12:01 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/03 11:31:57 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "PmergeMe.hpp"
 
 PmergeMe::PmergeMe()
+	: _vecComparisons(0), _dequeComparisons(0)
 {
 	
 }
@@ -32,6 +33,9 @@ PmergeMe& PmergeMe::operator=(const PmergeMe &other)
 	if(this != &other)
 	{
 		this->_vecNums = other._vecNums;
+		this->_dequeNums = other._dequeNums;
+		this->_vecComparisons = other._vecComparisons;
+		this->_dequeComparisons = other._dequeComparisons;
 	}
 	return (*this); 
 }
@@ -53,16 +57,12 @@ bool PmergeMe::validateNums(int ac, char **av)
 			std::cerr << "Error: needs to be a positive number int. " << std::endl;
 			return false;
 		}
-		if(num < 0 || num > INT_MAX)
+		if(num <= 0 || num > INT_MAX)
 		{
 			std::cerr << "Error: needs to be a positive number int. " << std::endl;
 			return false;
 		}
-		_vecNums.push_back(num);
-		_dequeNums.push_back(num);
-		
 	}
-	
 	return true;
 }
 
@@ -72,6 +72,7 @@ size_t PmergeMe::binarySearch(const std::vector<int> &v, int value, size_t high)
 	while(low < high)
 	{
 		size_t mid = low + (high - low) / 2;
+		++_vecComparisons;
 		if (value < v[mid])
 			high = mid;
 		else
@@ -121,6 +122,7 @@ std::vector<int> PmergeMe::sortVec(std::vector<int> &_vecNums)
 	size_t size = _vecNums.size();
 	for (size_t i = 0; i + 1 < size; i+= 2)
 	{
+		++_vecComparisons;
 		if(_vecNums[i] > _vecNums[i + 1])
 			pairs.push_back(std::make_pair(_vecNums[i], _vecNums[i + 1]));
 		else
@@ -138,11 +140,14 @@ std::vector<int> PmergeMe::sortVec(std::vector<int> &_vecNums)
 	{
 		for(size_t j = 0 ; j < pairs.size(); j++)
 		{
-			if(used[j] == false && pairs[j].first == winners[w])
+			if(used[j] == false)
 			{
-				pend.push_back(pairs[j].second);
-				used[j] = true;
-				break;
+				if(pairs[j].first == winners[w])
+				{
+					pend.push_back(pairs[j].second);
+					used[j] = true;
+					break;
+				}
 			}
 		}
 	}
@@ -161,27 +166,18 @@ std::vector<int> PmergeMe::sortVec(std::vector<int> &_vecNums)
 		if (i < winners.size())
 		{
 			high = 0;
-			while (mainChain[high] != winners[i])
+			while (true)
+			{
+				if (mainChain[high] == winners[i])
+					break;
 				high++;
+			}
 		}
 		else
 			high = mainChain.size();
 		size_t pos = binarySearch(mainChain, pend[i], high);
 		mainChain.insert(mainChain.begin() + pos, pend[i]);
 	}
-
-
-		
-	/*std::cout << "winners: ";
-	for (size_t i = 0; i < winners.size(); i++)
-		std::cout << winners[i] << " ";
-	std::cout << std::endl << "pend:    ";
-	for (size_t i = 0; i < pend.size(); i++)
-		std::cout << pend[i] << " ";
-	std::cout << std::endl << "main:    ";
-	for (size_t i = 0; i < mainChain.size(); i++)
-		std::cout << mainChain[i] << " ";
-	std::cout << std::endl;*/
 	return mainChain;
 }
 
@@ -217,6 +213,7 @@ size_t PmergeMe::dequeBinarySearch(const std::deque<int> &v, int value, size_t h
 	while(low < high)
 	{
 		size_t mid = low + (high - low) / 2;
+		++_dequeComparisons;
 		if (value < v[mid])
 			high = mid;
 		else
@@ -239,6 +236,7 @@ std::deque<int> PmergeMe::sortDeque(std::deque<int> &_dequeNums)
 	size_t size = _dequeNums.size();
 	for (size_t i = 0; i + 1 < size; i+= 2)
 	{
+		++_dequeComparisons;
 		if(_dequeNums[i] > _dequeNums[i + 1])
 			pairs.push_back(std::make_pair(_dequeNums[i], _dequeNums[i + 1]));
 		else
@@ -247,7 +245,7 @@ std::deque<int> PmergeMe::sortDeque(std::deque<int> &_dequeNums)
 	bool hasStraggler = (size % 2 != 0);
 	int straggler = 0;
 	if (hasStraggler)
-		straggler = _vecNums[size - 1];
+		straggler = _dequeNums[size - 1];
 	for (unsigned long i = 0; i < pairs.size(); i++)
 		winners.push_back(pairs[i].first);
 	winners = sortDeque(winners);
@@ -256,11 +254,14 @@ std::deque<int> PmergeMe::sortDeque(std::deque<int> &_dequeNums)
 	{
 		for(size_t j = 0 ; j < pairs.size(); j++)
 		{
-			if(used[j] == false && pairs[j].first == winners[w])
+			if(used[j] == false)
 			{
-				pend.push_back(pairs[j].second);
-				used[j] = true;
-				break;
+				if(pairs[j].first == winners[w])
+				{
+					pend.push_back(pairs[j].second);
+					used[j] = true;
+					break;
+				}
 			}
 		}
 	}
@@ -279,8 +280,12 @@ std::deque<int> PmergeMe::sortDeque(std::deque<int> &_dequeNums)
 		if (i < winners.size())
 		{
 			high = 0;
-			while (mainChain[high] != winners[i])
+			while (true)
+			{
+				if (mainChain[high] == winners[i])
+					break;
 				high++;
+			}
 		}
 		else
 			high = mainChain.size();
@@ -288,18 +293,6 @@ std::deque<int> PmergeMe::sortDeque(std::deque<int> &_dequeNums)
 		mainChain.insert(mainChain.begin() + pos, pend[i]);
 	}
 
-
-		
-	/*std::cout << "winners: ";
-	for (size_t i = 0; i < winners.size(); i++)
-		std::cout << winners[i] << " ";
-	std::cout << std::endl << "pend:    ";
-	for (size_t i = 0; i < pend.size(); i++)
-		std::cout << pend[i] << " ";
-	std::cout << std::endl << "main:    ";
-	for (size_t i = 0; i < mainChain.size(); i++)
-		std::cout << mainChain[i] << " ";
-	std::cout << std::endl;*/
 	return mainChain;
 }
 
@@ -310,27 +303,47 @@ static double nowUs()
 	return (tv.tv_sec * 1000000.0 + tv.tv_usec);
 }
 
-
-void PmergeMe::sortEverything()
+void PmergeMe::fillVec(int ac, char **av)
 {
+	for (int i = 1; i < ac; i++)
+		_vecNums.push_back(std::atoi(av[i]));
+}
+
+void PmergeMe::fillDeque(int ac, char **av)
+{
+	for (int i = 1; i < ac; i++)
+		_dequeNums.push_back(std::atoi(av[i]));
+}
+
+void PmergeMe::sortEverything(int ac, char **av)
+{
+	_vecComparisons = 0;
+	_dequeComparisons = 0;
+	if(!validateNums(ac, av))
+		return;
+	
 	std::cout << "Before: ";
-	for (unsigned long i = 0; i < _vecNums.size(); i++)
-		std::cout << _vecNums[i] << " ";
+	for (int i = 1; i < ac; i++)
+		std::cout <<av[i] << " ";
 	std::cout << std::endl;
 	
 	double startVec = nowUs();
+	fillVec(ac, av);
 	std::vector<int> vec = sortVec(_vecNums);
 	double elapsedVec = nowUs() - startVec;
 	std::cout << "After: ";
 	for (unsigned long i = 0; i < vec.size(); i++)
 		std::cout << vec[i] << " ";
 	std::cout << std::endl;
+	
 	std::cout<< "Time to process a range of " << _vecNums.size() <<" elements with std::vector<int> : " << elapsedVec <<" us" << std::endl;
 
 	double startDeque = nowUs();
+	fillDeque(ac, av);
 	std::deque<int> deq = sortDeque(_dequeNums);
 	double elapsedDeque = nowUs() - startDeque;
+	
 	std::cout<< "Time to process a range of " << _dequeNums.size() <<" elements with std::deque<int> : " << elapsedDeque <<" us"  << std::endl;
-	
-	
+	std::cout << "Comparisons with std::vector<int> : " << _vecComparisons << std::endl;
+	std::cout << "Comparisons with std::deque<int> : " << _dequeComparisons << std::endl;
 }
